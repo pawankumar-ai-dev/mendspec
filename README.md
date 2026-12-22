@@ -1,44 +1,47 @@
-Mendspec
+# Mendspec
 
-Catch API and MCP version drift before it breaks production, with test-gated PR workflows (MIT).
-Mendspec is an open-source developer platform and standalone TypeScript detection engine that checks third-party API and MCP changes (OpenAI, Stripe, Twilio, MCP / Agent Tools, or custom changelog text), scans public GitHub repositories via snapshot tarball retrieval with REST fallback, and uses Gemini strictly on the server to propose grounded code replacements, unit tests, and No PASS, No PR GitHub Actions workflows.
 
-Key Capabilities
+### API & MCP Version Drift Detection with Test-Gated PRs
 
-• Single-request snapshot scanning with allowlisted GitHub archive retrieval (api.github.com -> codeload.github.com) and per-file REST fallback.
-• Same-manifest MCP version skew detection flagging @modelcontextprotocol/* packages with mismatched major versions inside the same package.json.
-• Honest partial-scan reporting so incomplete coverage is never presented as a clean repository scan.
-• Test-gated PR workflows (No PASS, No PR) so automated fixes are only proposed as Pull Requests when checks pass.
 
-Architecture
 
-• src/ — Minimal monochrome React + Vite frontend (Header, Hero, RepositoryInput, ApiSelector, ScanResults, FindingCard, CodeDiff, TestSnippet, GitHubActionModal, Footer).
-• server/ — Express API server (/api/scan, /api/health) with allowlisted GitHub snapshot/REST client, changelog adapter, rate limiting, URL validation, and server-side Gemini integration.
-• engine/ — Standalone, zero-UI detection engine (scanner.ts, fixer.ts, types.ts, cli.ts, and rules for openai, stripe, twilio, mcp, and custom).
-• tests/ — Unit tests using the Node.js built-in test runner (npm test).
 
-Quick Start
+Production integrations should not break silently when third-party APIs change.
+Mendspec is an open-source developer platform and standalone TypeScript detection engine that monitors third-party API and MCP changes (OpenAI, Stripe, Twilio, MCP / Agent Tools, or custom changelog text), scans public GitHub repositories via single-request tarball retrieval with REST fallback, and uses Gemini strictly on the server to propose grounded code replacements, unit tests, and No PASS, No PR GitHub Actions workflows.
 
+## Core Capabilities
+
+• Single-Request Snapshot Scanning: Allowlisted GitHub archive retrieval (api.github.com to codeload.github.com) with per-file REST fallback when archive download is unavailable.
+• Same-Manifest MCP Version Skew Detection: Flags @modelcontextprotocol/* packages declaring different major versions inside the same package.json.
+• Honest Partial-Scan Reporting: Surfaces incomplete coverage explicitly instead of reporting a partial check as a clean repository scan.
+• Test-Gated PR Workflows (No PASS, No PR): Proposes automated Pull Requests only when verification checks pass.
+
+## Quick Start — Standalone CLI & Local Dev
+
+Run the local web server and scanner API, or invoke the standalone CLI directly against a repository directory.
 bash
 npm install --legacy-peer-deps
 cp .env.example .env
 # Set GEMINI_API_KEY in .env (and optional GITHUB_TOKEN for higher REST fallback limits)
 npm run dev
-Open http://localhost:3000.
 
-Standalone CLI (for GitHub Actions)
-
-bash
+# Run standalone CLI scan
 GEMINI_API_KEY=... npx tsx engine/cli.ts --api "OpenAI" --dir .
+Verification note: Automated Pull Request creation is gated on passing checks (npm run lint, npm test, and npm run build). Actual scan coverage depends on repository size and GitHub access limits.
 
-Scripts
+## Repository Structure
+mendspec/
+• src/ — Minimal monochrome React + Vite frontend
+• server/ — Express API (/api/scan, /api/health) and GitHub snapshot client
+• engine/ — Standalone CLI and rules (openai, stripe, twilio, mcp, custom)
+• tests/ — Unit tests via Node.js built-in test runner
+• .github/workflows/ — Continuous verification (ci.yml) 
 
-• npm run dev — Start Express + Vite dev server on port 3000
-• npm run build — Build frontend and bundle server into dist/server.js
-• npm start — Run production server bundle
-• npm run lint — Run strict TypeScript type checking (tsc --noEmit)
-• npm test — Execute unit tests under tests/
+## Development Direction
 
-License
-
-MIT
+Mendspec is being developed around four core engineering priorities:
+1. Snapshot-first scanning — read repository manifests and ranked source files from a single commit-pinned archive with safe REST fallback.
+2. Factual drift detection — separate confirmed breaking API rules from factual manifest notes such as MCP major-version skew.
+3. Transparent coverage reporting — distinguish complete scans from partial scans across every repository run.
+4. Test-gated automation — require passing verification checks before opening automated Pull Requests.
+· GitHub Repository
