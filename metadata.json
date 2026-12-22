@@ -1,0 +1,6 @@
+{
+  "name": "Mendspec",
+  "description": "Catch breaking API drift and open clean Pull Requests automatically.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
